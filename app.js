@@ -25,6 +25,28 @@ function design(f1,f2){
  const solution=solve(K,[...b,...g]);
  return {a:solution.slice(0,11),lambda:solution.slice(11),C,g};
 }
+
+function errorStats(co){
+ const errors=B.map((r,i)=>dot(r,co)-d[i]);
+ return {objective:.5*errors.reduce((s,e)=>s+e*e,0),rms:Math.sqrt(errors.reduce((s,e)=>s+e*e,0)/errors.length),peak:Math.max(...errors.map(Math.abs))};
+}
+function renderErrors(a){
+ const u=errorStats(free),c=errorStats(a),limit=Math.max(.01,Math.ceil(Math.max(u.peak,c.peak)*100)/100);
+ const x=f=>55+810*f,y=e=>130-100*e/limit;
+ let svg='';
+ for(const v of [-limit,-limit/2,0,limit/2,limit])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#a6b5ca':'#2b394c'}"/><text x="45" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="13">${v.toFixed(3)}</text>`;
+ svg+=`<rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="210" fill="#fff" opacity=".04"/>`;
+ for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="265" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
+ for(const [co,color]of [[free,'#82aaff'],[a,'#71e5d0']]){
+  for(const [lo,hi,target]of [[0,270,1],[370,1000,0]]){
+   const path=Array.from({length:hi-lo+1},(_,i)=>{const f=(lo+i)/1000;return `${i?'L':'M'}${x(f).toFixed(2)},${y(dot(basis(f),co)-target).toFixed(2)}`;}).join(' ');
+   svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+  }
+ }
+ document.getElementById('error-response').innerHTML=svg;
+ document.getElementById('live-errors').innerHTML=`<table class="error-table"><caption>Live errors</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="free">Unconstr.</th><th scope="col" class="fixed">Constr.</th></tr></thead><tbody>${[['Total J','objective'],['RMS','rms'],['Max |e|','peak']].map(([label,key])=>`<tr><th scope="row">${label}</th><td>${u[key].toFixed(5)}</td><td>${c[key].toFixed(5)}</td></tr>`).join('')}</tbody></table><p class="error-note">Added cost ΔJ: <strong>+${(c.objective-u.objective).toFixed(5)}</strong><br>J = ½Σe² · RMS = √mean(e²)<br>Measured on the passband and stopband grid.</p>`;
+}
+
 function render(){
  const f1=+document.getElementById('f1').value,f2=+document.getElementById('f2').value;
  document.getElementById('v1').textContent=f1.toFixed(2);document.getElementById('v2').textContent=f2.toFixed(2);
@@ -38,11 +60,12 @@ function render(){
  svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.27)} M${x(.37)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
  for(const [f,v]of [[0,1],[f1,0],[f2,0]])svg+=`<circle cx="${x(f)}" cy="${y(v)}" r="5" fill="#0b101a" stroke="#71e5d0" stroke-width="2"/>`;
  document.getElementById('response').innerHTML=svg;
+ renderErrors(a);
  const residual=Math.max(...C.map((c,i)=>Math.abs(dot(c,a)-g[i])));
  document.getElementById('metrics').innerHTML=`<article><h3>Unconstrained error</h3><div class="number">${objective(free).toFixed(5)}</div><p>Best least-squares fit without equality constraints.</p></article><article><h3>Constrained error</h3><div class="number">${objective(a).toFixed(5)}</div><p>Maximum equality residual: ${residual.toExponential(1)}</p></article><article><h3>Lagrange multipliers</h3><div class="equation">${lambda.map((v,i)=>`λ${i+1} = ${v.toFixed(6)}`).join('<br>')}</div><p>In order: DC, first zero, second zero.</p></article>`;
  const h=Array.from({length:21},(_,n)=>n===10?a[0]:a[Math.abs(n-10)]/2);
  document.getElementById('coefficients').textContent=h.map((v,i)=>`h[${String(i).padStart(2)}] = ${v.toFixed(10)}`).join('\n');
- }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
+ }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('error-response').innerHTML='';document.getElementById('live-errors').textContent='Choose distinct frequencies to show live errors.';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
 }
 document.querySelectorAll('input').forEach(el=>el.addEventListener('input',render));
 document.getElementById('reset').addEventListener('click',()=>{document.getElementById('f1').value='.50';document.getElementById('f2').value='.75';render();});
