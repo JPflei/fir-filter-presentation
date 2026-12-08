@@ -5,3 +5,5 @@
 #toggle-constrained{font-size:13px;padding:8px 12px;margin-bottom:16px;border:1px solid var(--cyan)}#toggle-constrained[aria-pressed="false"]{background:transparent;color:var(--cyan)}.hide-constrained .constrained-overlay{display:none}.hide-constrained .legend .fixed{opacity:.35}
 
 
+
+.equation{text-align:center;font-family:math,"STIX Two Math","Cambria Math",serif;font-size:1.1rem;overflow-x:auto;overflow-wrap:normal;padding:6px 0}.equation math{margin:0 auto;max-width:100%}#method math{font-family:math,"STIX Two Math","Cambria Math",serif}#method p math{font-size:1.05em}@media(min-width:801px) and (max-width:1100px){#method .equation{font-size:.95rem}}
