@@ -12,8 +12,8 @@ function solve(matrix,rhs){
     for(let i=0;i<n;i++)if(i!==k){const t=a[i][k];for(let j=k;j<=n;j++)a[i][j]-=t*a[k][j];}
   }return a.map(row=>row[n]);
 }
-const grid=Array.from({length:1001},(_,i)=>i/1000).filter(f=>f<=.27||f>=.37);
-const B=grid.map(basis),d=grid.map(f=>f<=.27?1:0);
+const grid=Array.from({length:1001},(_,i)=>i/1000).filter(f=>f<=.20||f>=.30);
+const B=grid.map(basis),d=grid.map(f=>f<=.20?1:0);
 const Q=Array.from({length:11},(_,i)=>Array.from({length:11},(_,j)=>B.reduce((s,r)=>s+r[i]*r[j],0)));
 const b=Array.from({length:11},(_,i)=>B.reduce((s,r,k)=>s+r[i]*d[k],0));
 const free=solve(Q,b);
@@ -35,10 +35,10 @@ function renderErrors(a){
  const x=f=>55+810*f,y=e=>130-100*e/limit;
  let svg='<defs><clipPath id="errorclip"><rect x="55" y="30" width="810" height="200"/></clipPath></defs>';
  for(const v of [-limit,-limit/2,0,limit/2,limit])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#a6b5ca':'#2b394c'}"/><text x="45" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="13">${v.toFixed(3)}</text>`;
- svg+=`<rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="210" fill="#fff" opacity=".04"/>`;
- for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="265" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
+ svg+=`<rect x="${x(.20)}" y="25" width="${x(.30)-x(.20)}" height="210" fill="#fff" opacity=".04"/>`;
+ for(const f of [0,.20,.30,.5,.75,1])svg+=`<text x="${x(f)}" y="265" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
  for(const [co,color]of [[free,'#82aaff'],[a,'#71e5d0']]){
-  for(const [lo,hi,target]of [[0,270,1],[370,1000,0]]){
+  for(const [lo,hi,target]of [[0,200,1],[300,1000,0]]){
    const path=Array.from({length:hi-lo+1},(_,i)=>{const f=(lo+i)/1000;return `${i?'L':'M'}${x(f).toFixed(2)},${y(dot(basis(f),co)-target).toFixed(2)}`;}).join(' ');
    svg+=`<path class="${co===a?'constrained-overlay':''}" clip-path="url(#errorclip)" d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
   }
@@ -56,8 +56,8 @@ function render(){
  const path=co=>Array.from({length:1001},(_,i)=>`${i?'L':'M'}${x(i/1000).toFixed(2)},${y(dot(basis(i/1000),co)).toFixed(2)}`).join(' ');
  let svg='<defs><clipPath id="plotclip"><rect x="55" y="25" width="810" height="345"/></clipPath></defs>';
  for(const v of [0,.25,.5,.75,1])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="#2b394c"/><text x="44" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="14">${v}</text>`;
- for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="395" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
- svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.27)} M${x(.37)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path class="constrained-overlay" d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
+ for(const f of [0,.20,.30,.5,.75,1])svg+=`<text x="${x(f)}" y="395" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
+ svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.20)}" y="25" width="${x(.30)-x(.20)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.20)} M${x(.30)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path class="constrained-overlay" d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
  for(const [f,v]of [[0,1],[f1,0],[f2,0]])svg+=`<circle class="constrained-overlay" cx="${x(f)}" cy="${y(v)}" r="5" fill="#0b101a" stroke="#71e5d0" stroke-width="2"/>`;
  document.getElementById('response').innerHTML=svg;
  renderErrors(a);
@@ -76,7 +76,7 @@ document.getElementById('toggle-constrained').addEventListener('click',()=>{
  button.textContent='Constrained overlay: '+(showConstrained?'On':'Off');
 });
 // Skip the other slider's occupied tick, following the active slider's direction.
-function skipOccupiedFrequency(candidate,stationary,previous,min=.38,max=.98){
+function skipOccupiedFrequency(candidate,stationary,previous,min=.31,max=.98){
  const tick=Math.round(candidate*100),occupied=Math.round(stationary*100);
  if(tick!==occupied)return candidate;
  const direction=candidate>=previous?1:-1;
