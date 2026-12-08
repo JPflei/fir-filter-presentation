@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="An interactive ECE 5500 presentation on FIR filter design using equality constraints and Lagrange multipliers.">
   <title>FIR Filter Design · ECE 5500</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header><a href="#">ECE 5500 <span>/ Jacob Pfleiderer</span></a><nav aria-label="Sections"><a href="#explore">Explore</a><a href="#method">Method</a><a href="#results">Results</a></nav></header>
@@ -14,5 +14,5 @@
     <section id="method"><p class="eyebrow">02 / THE OPTIMIZATION</p><h2>From 21 taps to one linear system.</h2><div class="cards"><article><span class="step">01</span><h3>Use symmetry</h3><p>For h[n] = h[20 − n], the phase delay is 10 samples. Write H(eʲω) = e⁻ʲ¹⁰ωA(ω), where</p><div class="equation">A(ω) = a₀ + ∑ₖ₌₁¹⁰ aₖ cos(kω)</div><p>a₀ = h[10] and aₖ = 2h[10 − k].</p></article><article><span class="step">02</span><h3>Fit the ideal</h3><p>Sample the passband [0, 0.27] and stopband [0.37, 1]. The transition band is excluded. Each row of B contains the cosine basis.</p><div class="equation">minimize ½‖Ba − d‖²<br>subject to Ca = g</div><p>The target d is 1 in the passband and 0 in the stopband; g = [1, 0, 0]ᵀ.</p></article><article><span class="step">03</span><h3>Enforce stationarity</h3><div class="equation">L(a, λ) = ½‖Ba − d‖² + λᵀ(Ca − g)</div><p>Set both gradients to zero and solve the resulting block system:</p><div class="equation">BᵀBa + Cᵀλ = Bᵀd<br>Ca = g</div><p>The multipliers measure sensitivity: ∂J*/∂g = −λ for this sign convention.</p></article></div></section>
     <section id="results"><p class="eyebrow">03 / THE TRADEOFF</p><h2>Exact conditions have a cost.</h2><div id="metrics" class="cards" aria-live="polite"></div><p class="caption">Objective J = ½∑(A − d)² on a fixed 1,001-point Nyquist-normalized grid, excluding the transition band. Multipliers use this unnormalized sum. Edges 0.27 and 0.37 are interpreted here as fractions of Nyquist.</p><details><summary>View the filter coefficients</summary><pre id="coefficients"></pre></details></section>
   </main><footer>ECE 5500 · FIR filter design with equality constraints <span>Built for exploration and presentation.</span></footer>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body></html>
