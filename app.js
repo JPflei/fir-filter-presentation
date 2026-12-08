@@ -44,7 +44,7 @@ function renderErrors(a){
   }
  }
  document.getElementById('error-response').innerHTML=svg;
- document.getElementById('live-errors').innerHTML=`<table class="error-table"><caption>Live errors</caption><thead><tr><th scope="col">Measure</th><th scope="col" class="free">Unconstr.</th><th scope="col" class="fixed">Constr.</th></tr></thead><tbody>${[['Total J','objective'],['RMS','rms'],['Max |e|','peak']].map(([label,key])=>`<tr><th scope="row">${label}</th><td>${u[key].toFixed(5)}</td><td>${c[key].toFixed(5)}</td></tr>`).join('')}</tbody></table><p class="error-note">Added cost ΔJ: <strong>+${(c.objective-u.objective).toFixed(5)}</strong><br>J = ½Σe² · RMS = √mean(e²)<br>Measured on the passband and stopband grid.</p>`;
+ document.getElementById('live-errors').innerHTML=`<table class="error-table"><caption><span class="unconstrained-only">Unconstrained error</span><span class="constrained-only">Live errors</span></caption><thead><tr><th scope="col">Measure</th><th scope="col" class="free">Unconstr.</th><th scope="col" class="fixed constrained-only">Constr.</th></tr></thead><tbody>${[['Total J','objective'],['RMS','rms'],['Max |e|','peak']].map(([label,key])=>`<tr><th scope="row">${label}</th><td>${u[key].toFixed(5)}</td><td class="constrained-only">${c[key].toFixed(5)}</td></tr>`).join('')}</tbody></table><p class="error-note"><span class="constrained-only">Added cost ΔJ: <strong>+${(c.objective-u.objective).toFixed(5)}</strong><br></span>J = ½Σe² · RMS = √mean(e²)<br>Measured on the passband and stopband grid.</p>`;
 }
 
 function render(){
@@ -62,7 +62,7 @@ function render(){
  document.getElementById('response').innerHTML=svg;
  renderErrors(a);
  const residual=Math.max(...C.map((c,i)=>Math.abs(dot(c,a)-g[i])));
- document.getElementById('metrics').innerHTML=`<article><h3>Unconstrained error</h3><div class="number">${objective(free).toFixed(5)}</div><p>Best least-squares fit without equality constraints.</p></article><article><h3>Constrained error</h3><div class="number">${objective(a).toFixed(5)}</div><p>Maximum equality residual: ${residual.toExponential(1)}</p></article><article><h3>Lagrange multipliers</h3><div class="equation">${lambda.map((v,i)=>`λ${i+1} = ${v.toFixed(6)}`).join('<br>')}</div><p>In order: DC, first zero, second zero.</p></article>`;
+ document.getElementById('metrics').innerHTML=`<article><h3>Unconstrained error</h3><div class="number">${objective(free).toFixed(5)}</div><p>Best least-squares fit without equality constraints.</p></article><article class="constrained-only"><h3>Constrained error</h3><div class="number">${objective(a).toFixed(5)}</div><p>Maximum equality residual: ${residual.toExponential(1)}</p></article><article class="constrained-only"><h3>Lagrange multipliers</h3><div class="equation">${lambda.map((v,i)=>`λ${i+1} = ${v.toFixed(6)}`).join('<br>')}</div><p>In order: DC, first zero, second zero.</p></article>`;
  const h=Array.from({length:21},(_,n)=>n===10?a[0]:a[Math.abs(n-10)]/2);
  document.getElementById('coefficients').textContent=h.map((v,i)=>`h[${String(i).padStart(2)}] = ${v.toFixed(10)}`).join('\n');
  }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('error-response').innerHTML='';document.getElementById('live-errors').textContent='Choose distinct frequencies to show live errors.';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
@@ -71,6 +71,7 @@ let showConstrained=false;
 document.getElementById('toggle-constrained').addEventListener('click',()=>{
  showConstrained=!showConstrained;
  document.getElementById('explore').classList.toggle('hide-constrained',!showConstrained);
+ document.body.classList.toggle('hide-constrained',!showConstrained);
  const button=document.getElementById('toggle-constrained');
  button.setAttribute('aria-pressed',String(showConstrained));
  button.textContent='Constrained overlay: '+(showConstrained?'On':'Off');
