@@ -31,16 +31,16 @@ function errorStats(co){
  return {objective:.5*errors.reduce((s,e)=>s+e*e,0),rms:Math.sqrt(errors.reduce((s,e)=>s+e*e,0)/errors.length),peak:Math.max(...errors.map(Math.abs))};
 }
 function renderErrors(a){
- const u=errorStats(free),c=errorStats(a),limit=Math.max(.01,Math.ceil(Math.max(u.peak,c.peak)*100)/100);
+ const u=errorStats(free),c=errorStats(a),limit=.4;
  const x=f=>55+810*f,y=e=>130-100*e/limit;
- let svg='';
+ let svg='<defs><clipPath id="errorclip"><rect x="55" y="30" width="810" height="200"/></clipPath></defs>';
  for(const v of [-limit,-limit/2,0,limit/2,limit])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#a6b5ca':'#2b394c'}"/><text x="45" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="13">${v.toFixed(3)}</text>`;
  svg+=`<rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="210" fill="#fff" opacity=".04"/>`;
  for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="265" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
  for(const [co,color]of [[free,'#82aaff'],[a,'#71e5d0']]){
   for(const [lo,hi,target]of [[0,270,1],[370,1000,0]]){
    const path=Array.from({length:hi-lo+1},(_,i)=>{const f=(lo+i)/1000;return `${i?'L':'M'}${x(f).toFixed(2)},${y(dot(basis(f),co)-target).toFixed(2)}`;}).join(' ');
-   svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+   svg+=`<path class="${co===a?'constrained-overlay':''}" clip-path="url(#errorclip)" d="${path}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
   }
  }
  document.getElementById('error-response').innerHTML=svg;
@@ -57,8 +57,8 @@ function render(){
  let svg='<defs><clipPath id="plotclip"><rect x="55" y="25" width="810" height="345"/></clipPath></defs>';
  for(const v of [0,.25,.5,.75,1])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="#2b394c"/><text x="44" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="14">${v}</text>`;
  for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="395" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
- svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.27)} M${x(.37)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
- for(const [f,v]of [[0,1],[f1,0],[f2,0]])svg+=`<circle cx="${x(f)}" cy="${y(v)}" r="5" fill="#0b101a" stroke="#71e5d0" stroke-width="2"/>`;
+ svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.27)} M${x(.37)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path class="constrained-overlay" d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
+ for(const [f,v]of [[0,1],[f1,0],[f2,0]])svg+=`<circle class="constrained-overlay" cx="${x(f)}" cy="${y(v)}" r="5" fill="#0b101a" stroke="#71e5d0" stroke-width="2"/>`;
  document.getElementById('response').innerHTML=svg;
  renderErrors(a);
  const residual=Math.max(...C.map((c,i)=>Math.abs(dot(c,a)-g[i])));
@@ -67,6 +67,14 @@ function render(){
  document.getElementById('coefficients').textContent=h.map((v,i)=>`h[${String(i).padStart(2)}] = ${v.toFixed(10)}`).join('\n');
  }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('error-response').innerHTML='';document.getElementById('live-errors').textContent='Choose distinct frequencies to show live errors.';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
 }
+let showConstrained=true;
+document.getElementById('toggle-constrained').addEventListener('click',()=>{
+ showConstrained=!showConstrained;
+ document.getElementById('explore').classList.toggle('hide-constrained',!showConstrained);
+ const button=document.getElementById('toggle-constrained');
+ button.setAttribute('aria-pressed',String(showConstrained));
+ button.textContent='Constrained overlay: '+(showConstrained?'On':'Off');
+});
 document.querySelectorAll('input').forEach(el=>el.addEventListener('input',render));
 document.getElementById('reset').addEventListener('click',()=>{document.getElementById('f1').value='.50';document.getElementById('f2').value='.75';render();});
 render();
