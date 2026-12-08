@@ -4,4 +4,4 @@
 
 #toggle-constrained{font-size:13px;padding:8px 12px;margin-bottom:16px;border:1px solid var(--cyan)}#toggle-constrained[aria-pressed="false"]{background:transparent;color:var(--cyan)}.hide-constrained .constrained-overlay{display:none}.hide-constrained .legend .fixed{opacity:.35}
 
-path.constrained-overlay{stroke-dasharray:1 7;stroke-linecap:round}.legend .fixed:before{content:"┈"}
+
