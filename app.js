@@ -1,0 +1,49 @@
+'use strict';
+// All frequencies are fractions of Nyquist: omega = Math.PI * f.
+const basis=f=>Array.from({length:11},(_,k)=>Math.cos(k*Math.PI*f));
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function solve(matrix,rhs){
+  const a=matrix.map((row,i)=>[...row,rhs[i]]),n=rhs.length;
+  for(let k=0;k<n;k++){
+    let p=k;for(let i=k+1;i<n;i++)if(Math.abs(a[i][k])>Math.abs(a[p][k]))p=i;
+    if(Math.abs(a[p][k])<1e-10)throw Error('Choose two distinct stopband frequencies.');
+    [a[k],a[p]]=[a[p],a[k]];
+    const v=a[k][k];for(let j=k;j<=n;j++)a[k][j]/=v;
+    for(let i=0;i<n;i++)if(i!==k){const t=a[i][k];for(let j=k;j<=n;j++)a[i][j]-=t*a[k][j];}
+  }return a.map(row=>row[n]);
+}
+const grid=Array.from({length:1001},(_,i)=>i/1000).filter(f=>f<=.27||f>=.37);
+const B=grid.map(basis),d=grid.map(f=>f<=.27?1:0);
+const Q=Array.from({length:11},(_,i)=>Array.from({length:11},(_,j)=>B.reduce((s,r)=>s+r[i]*r[j],0)));
+const b=Array.from({length:11},(_,i)=>B.reduce((s,r,k)=>s+r[i]*d[k],0));
+const free=solve(Q,b);
+const objective=a=>.5*B.reduce((s,r,i)=>s+(dot(r,a)-d[i])**2,0);
+function design(f1,f2){
+ const C=[basis(0),basis(f1),basis(f2)],g=[1,0,0];
+ const K=Q.map((r,i)=>[...r,...C.map(c=>c[i])]);
+ C.forEach(c=>K.push([...c,0,0,0]));
+ const solution=solve(K,[...b,...g]);
+ return {a:solution.slice(0,11),lambda:solution.slice(11),C,g};
+}
+function render(){
+ const f1=+document.getElementById('f1').value,f2=+document.getElementById('f2').value;
+ document.getElementById('v1').textContent=f1.toFixed(2);document.getElementById('v2').textContent=f2.toFixed(2);
+ try{
+ const {a,lambda,C,g}=design(f1,f2);document.getElementById('status').textContent='';
+ const x=f=>55+810*f,y=v=>330-250*v;
+ const path=co=>Array.from({length:1001},(_,i)=>`${i?'L':'M'}${x(i/1000).toFixed(2)},${y(dot(basis(i/1000),co)).toFixed(2)}`).join(' ');
+ let svg='<defs><clipPath id="plotclip"><rect x="55" y="25" width="810" height="345"/></clipPath></defs>';
+ for(const v of [0,.25,.5,.75,1])svg+=`<line x1="55" x2="865" y1="${y(v)}" y2="${y(v)}" stroke="#2b394c"/><text x="44" y="${y(v)+5}" text-anchor="end" fill="#a6b5ca" font-size="14">${v}</text>`;
+ for(const f of [0,.27,.37,.5,.75,1])svg+=`<text x="${x(f)}" y="395" text-anchor="middle" fill="#a6b5ca" font-size="14">${f}</text>`;
+ svg+=`<g clip-path="url(#plotclip)"><rect x="${x(.27)}" y="25" width="${x(.37)-x(.27)}" height="345" fill="#ffffff" opacity=".04"/><path d="M55 ${y(1)}H${x(.27)} M${x(.37)} ${y(0)}H865" fill="none" stroke="#a6b5ca" stroke-dasharray="6 5"/><path d="${path(free)}" fill="none" stroke="#82aaff" stroke-width="2.5"/><path d="${path(a)}" fill="none" stroke="#71e5d0" stroke-width="2.5"/></g>`;
+ for(const [f,v]of [[0,1],[f1,0],[f2,0]])svg+=`<circle cx="${x(f)}" cy="${y(v)}" r="5" fill="#0b101a" stroke="#71e5d0" stroke-width="2"/>`;
+ document.getElementById('response').innerHTML=svg;
+ const residual=Math.max(...C.map((c,i)=>Math.abs(dot(c,a)-g[i])));
+ document.getElementById('metrics').innerHTML=`<article><h3>Unconstrained error</h3><div class="number">${objective(free).toFixed(5)}</div><p>Best least-squares fit without equality constraints.</p></article><article><h3>Constrained error</h3><div class="number">${objective(a).toFixed(5)}</div><p>Maximum equality residual: ${residual.toExponential(1)}</p></article><article><h3>Lagrange multipliers</h3><div class="equation">${lambda.map((v,i)=>`λ${i+1} = ${v.toFixed(6)}`).join('<br>')}</div><p>In order: DC, first zero, second zero.</p></article>`;
+ const h=Array.from({length:21},(_,n)=>n===10?a[0]:a[Math.abs(n-10)]/2);
+ document.getElementById('coefficients').textContent=h.map((v,i)=>`h[${String(i).padStart(2)}] = ${v.toFixed(10)}`).join('\n');
+ }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',render));
+document.getElementById('reset').addEventListener('click',()=>{document.getElementById('f1').value='.50';document.getElementById('f2').value='.75';render();});
+render();
