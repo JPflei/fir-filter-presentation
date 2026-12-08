@@ -67,7 +67,7 @@ function render(){
  document.getElementById('coefficients').textContent=h.map((v,i)=>`h[${String(i).padStart(2)}] = ${v.toFixed(10)}`).join('\n');
  }catch(error){document.getElementById('status').textContent=error.message;document.getElementById('response').innerHTML='';document.getElementById('error-response').innerHTML='';document.getElementById('live-errors').textContent='Choose distinct frequencies to show live errors.';document.getElementById('metrics').textContent='Select distinct frequencies to calculate a design.';document.getElementById('coefficients').textContent='';}
 }
-let showConstrained=true;
+let showConstrained=false;
 document.getElementById('toggle-constrained').addEventListener('click',()=>{
  showConstrained=!showConstrained;
  document.getElementById('explore').classList.toggle('hide-constrained',!showConstrained);
