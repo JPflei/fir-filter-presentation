@@ -75,6 +75,20 @@ document.getElementById('toggle-constrained').addEventListener('click',()=>{
  button.setAttribute('aria-pressed',String(showConstrained));
  button.textContent='Constrained overlay: '+(showConstrained?'On':'Off');
 });
-document.querySelectorAll('input').forEach(el=>el.addEventListener('input',render));
-document.getElementById('reset').addEventListener('click',()=>{document.getElementById('f1').value='.50';document.getElementById('f2').value='.75';render();});
+// Skip the other slider's occupied tick, following the active slider's direction.
+function skipOccupiedFrequency(candidate,stationary,previous,min=.38,max=.98){
+ const tick=Math.round(candidate*100),occupied=Math.round(stationary*100);
+ if(tick!==occupied)return candidate;
+ const direction=candidate>=previous?1:-1;
+ const next=tick+direction;
+ return (next>=Math.round(min*100)&&next<=Math.round(max*100)?next:tick-direction)/100;
+}
+const previousFrequencies={f1:.50,f2:.75};
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{
+ const other=document.getElementById(el.id==='f1'?'f2':'f1');
+ el.value=String(skipOccupiedFrequency(+el.value,+other.value,previousFrequencies[el.id],+el.min,+el.max));
+ previousFrequencies[el.id]=+el.value;
+ render();
+}));
+document.getElementById('reset').addEventListener('click',()=>{document.getElementById('f1').value='.50';document.getElementById('f2').value='.75';previousFrequencies.f1=.50;previousFrequencies.f2=.75;render();});
 render();
